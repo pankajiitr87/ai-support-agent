@@ -93,16 +93,8 @@ using an in-memory MongoDB and mock AI.
 1. **Atlas:** create a free cluster and a database user, allow network access from your host, and copy the connection string.
 2. **Render (API):** new Web Service with root directory `server`, build command `npm ci --omit=dev`, start command `npm start`.
    Set `MONGODB_URI`, `JWT_SECRET`, `AI_PROVIDER=openrouter`, `OPENROUTER_API_KEY` and `APP_URL`.
-3. **Vercel (client):** import the repository with root directory `client`. Add `client/vercel.json`, using your Render URL:
-
-   ```json
-   {
-     "rewrites": [
-       { "source": "/api/:path*", "destination": "https://YOUR-API.onrender.com/api/:path*" },
-       { "source": "/(.*)", "destination": "/index.html" }
-     ]
-   }
-   ```
+3. **Vercel (client):** import the repository with root directory `client`. [client/vercel.json](client/vercel.json)
+   forwards `/api` to the Render service; if you deploy your own API, change the URL in that file.
 
 4. Set `CLIENT_ORIGINS` and `APP_URL` on Render to the Vercel URL.
 
