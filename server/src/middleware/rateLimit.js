@@ -1,10 +1,20 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { env } from '../config/env.js';
 
 const skip = () => !env.RATE_LIMIT_ENABLED;
 const message = (text) => ({ error: text });
 
-// Slows down password guessing: 10 attempts per IP per 15 minutes.
+// Behind several proxies (e.g. Vercel → Render) req.ip can be a changing proxy
+// address, so auth attempts are counted per email address instead.
+// Requests without an email fall back to the IP.
+const authKey = (req) => {
+  const email = req.body?.email;
+  return typeof email === 'string' && email.trim()
+    ? `email:${email.trim().toLowerCase()}`
+    : ipKeyGenerator(req.ip);
+};
+
+// Slows down password guessing: 10 failed attempts per email per 15 minutes.
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
@@ -12,6 +22,7 @@ export const authLimiter = rateLimit({
   legacyHeaders: false,
   skip,
   skipSuccessfulRequests: true,
+  keyGenerator: authKey,
   message: message('Too many attempts. Please try again in a few minutes.'),
 });
 

@@ -105,5 +105,7 @@ The rewrite keeps the app and API on one origin, so the auth cookie stays first-
 
 - The token is never readable by page JavaScript (httpOnly cookie, `SameSite=Lax`).
 - Every conversation query is filtered by the signed-in user's id.
-- Login/signup and chat endpoints are rate limited.
+- Rate limits: 10 failed login/signup attempts per email per 15 minutes, and 20 chat messages per user per minute.
+  Auth attempts are counted per email because the client IP is unreliable behind multiple proxies. Trade-offs: someone
+  can temporarily lock out another person's email, and trying one password across many emails is not limited.
 - Input is validated with zod. AI replies are rendered as Markdown with raw HTML and images disabled.

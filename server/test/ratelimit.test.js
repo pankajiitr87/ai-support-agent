@@ -18,6 +18,7 @@ before(async () => {
   mongo = await MongoMemoryServer.create();
   await connectDB(mongo.getUri());
   app = createApp();
+  app.set('trust proxy', 1); // lets the tests fake different client addresses
 });
 
 after(async () => {
@@ -34,10 +35,19 @@ test('chat: the 21st message within a minute → 429', async () => {
   await user.post('/api/chat/send').send({ message: 'one too many' }).expect(429);
 });
 
-test('auth: the 11th failed login → 429', async () => {
-  const bad = { email: 'nobody@example.com', password: 'wrongpass1' };
+const login = (email, ip) =>
+  request(app).post('/api/auth/login').set('X-Forwarded-For', ip).send({ email, password: 'wrongpass1' });
+
+test('auth: the 11th failed login for an email → 429, even from changing addresses', async () => {
   for (let i = 0; i < 10; i += 1) {
-    await request(app).post('/api/auth/login').send(bad).expect(401);
+    // Different letter case must not give a fresh allowance.
+    const email = i % 2 ? 'Nobody@Example.com' : 'nobody@example.com';
+    await login(email, `10.0.0.${i}`).expect(401);
   }
-  await request(app).post('/api/auth/login').send(bad).expect(429);
+  await login('nobody@example.com', '10.0.0.99').expect(429);
+});
+
+test('auth: one email being blocked does not block others on the same address', async () => {
+  await login('nobody@example.com', '10.0.1.1').expect(429);
+  await login('someone-else@example.com', '10.0.1.1').expect(401);
 });
