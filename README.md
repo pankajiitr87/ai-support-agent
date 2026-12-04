@@ -4,7 +4,8 @@ A full-stack chat app: users sign up, chat with an AI support assistant, and rev
 
 **Stack:** React (Vite) · Node.js + Express · MongoDB · JWT + bcrypt · OpenRouter · Docker
 
-**Live demo:** _not deployed yet_
+**Live demo:** https://ai-support-agent-theta-neon.vercel.app
+(The API runs on a free Render instance that sleeps when idle, so the first request can take about a minute.)
 
 ## Features
 
